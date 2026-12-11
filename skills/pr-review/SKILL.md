@@ -1,6 +1,6 @@
 ---
 name: pr-review
-description: Revise pull requests somente quando solicitado explicitamente. Confira se a implementação atende ao card e à épica do Jira, incluindo decisões registradas nos comentários. Aponte quebras de padrão, complexidade que as restrições do problema não justificam, contradições e typos. Avalie se os testes cobrem os caminhos de sucesso e de falha, mostre uma prévia dos comentários e aguarde autorização antes de enviar a revisão.
+description: Revise pull requests somente quando solicitado explicitamente. Confira se a implementação atende ao card e à épica do Jira, incluindo decisões registradas nos comentários. Aponte quebras de padrão, complexidade que as restrições do problema não justificam, contradições e typos. Avalie se os testes cobrem os caminhos de sucesso e de falha, confronte cada comentário com referências do GitHub, do Datadog ou da documentação oficial e retire os que não tiverem, mostre uma prévia dos comentários e aguarde autorização antes de enviar a revisão.
 ---
 
 # Revisão de PR
@@ -46,9 +46,7 @@ Existem muitas formas de resolver um problema. As restrições reais do problema
 
 6. **Avalie a cobertura dos testes.** Para cada comportamento alterado, liste o caminho de sucesso e os caminhos de falha pertinentes (falha de dependência, entrada inválida, fallback, borda, caso em que a ação não deve acontecer) e aponte o teste que cobre cada um, novo ou já existente. Indique quando a única verificação de um valor alterado é frouxa (por exemplo `expect.any(...)` ou `objectContaining` sem o campo alterado) e nenhum outro teste confere o valor exato. Não execute testes para isso; leia os specs e consulte o CI.
 
-7. **Confirme os achados com evidências.** Compare a implementação com padrões pertinentes na mesma base de código. Para detalhes sujeitos a mudanças de frameworks, bancos de dados, GitHub ou outras tecnologias, consulte documentação oficial e use fontes primárias. Pesquise na web quando a informação puder ter mudado, for específica ou exigir uma citação precisa. Diferencie defeitos confirmados de riscos condicionais e informe a condição que ativa cada risco.
-
-8. **Torne os achados acionáveis.** Viram comentário no PR:
+7. **Torne os achados acionáveis.** Viram comentário no PR:
    - violação de critério do card sem decisão que a adie ou altere (cite a chave do card, sem copiar trechos internos longos do Jira);
    - problema concreto de confiabilidade, dados, segurança, desempenho ou integração;
    - quebra de padrão introduzida pelo PR, com o arquivo ou a regra de referência;
@@ -57,15 +55,30 @@ Existem muitas formas de resolver um problema. As restrições reais do problema
    - typo nas linhas alteradas (agrupe os typos do mesmo trecho em um único comentário);
    - lacuna de teste que deixa um comportamento alterado sem nenhum teste capaz de detectar a regressão, ou que viola uma regra explícita do repositório.
 
-   Não comente preferências pessoais sem base em padrão ou restrição, preocupações especulativas, nem desvios herdados que o PR não ampliou. Esses itens ficam só nas seções da prévia destinadas ao usuário. Vincule cada comentário a uma linha alterada. Trate um problema por comentário, explique brevemente a condição de falha e o impacto e inclua links para documentação oficial ou padrões locais quando forem pertinentes. Siga as convenções de severidade do repositório; caso não existam, use um título curto e um rótulo de prioridade somente quando ajudar. Inclua um esboço de código quando isso deixar a correção mais clara.
+   Não comente preferências pessoais sem base em padrão ou restrição, preocupações especulativas, nem desvios herdados que o PR não ampliou. Esses itens ficam só nas seções da prévia destinadas ao usuário. Vincule cada comentário a uma linha alterada. Trate um problema por comentário, explique brevemente a condição de falha e o impacto e inclua no texto as referências do passo 8. Siga as convenções de severidade do repositório; caso não existam, use um título curto e um rótulo de prioridade somente quando ajudar. Inclua um esboço de código quando isso deixar a correção mais clara.
+
+8. **Confronte cada comentário com referências.** Procure, para cada comentário proposto, a referência que justifica mantê-lo. Sem referência, retire o comentário.
+   - **GitHub:** a linha do diff do PR, quando o problema está visível nela (typo, contradição interna); um permalink por SHA para o código do repositório ou de uma dependência; o código-fonte ou a documentação da dependência na tag da versão do lockfile; ou um PR, issue ou revisão que registre a decisão.
+   - **Datadog:** dado de produção que mostre o gatilho ou o impacto (logs, spans, métricas, dashboards ou monitores), com a consulta, o serviço e a janela.
+   - **Documentação oficial:** a página do fornecedor da tecnologia (por exemplo AWS, MySQL ou o manual do PHP) que descreve o comportamento citado, na versão em uso quando a documentação tiver versões. Pesquisa genérica na web, blogs e fóruns não valem como referência.
+   - **Jira:** só para violação de critério do card, citando a chave do card.
+
+   O código prova o mecanismo; o gatilho precisa de dado de produção quando o Datadog o registra. Retire do texto o gatilho que o Datadog desmente ou não registra, e retire o comentário se nenhum gatilho restar com referência. Corrija a afirmação que a referência contradiz, mesmo quando o comentário continua de pé.
+
+   Abra cada link e confira que o trecho citado corresponde ao texto. Trate contagens de spans indexados como piso ("pelo menos"). Não leve ao PR dado de cliente encontrado na consulta, como ID de pedido, código de rastreio ou link de trace que os exponha; cite a consulta e os números agregados. Se o Datadog não estiver disponível ou o código ainda não rodar em produção, registre isso na prévia e mantenha o comentário só com a referência do GitHub ou da documentação oficial.
 
 ## Prévia obrigatória antes de publicar
 
 Sempre mostre ao usuário uma prévia da revisão antes de enviar uma aprovação ou comentários. Para cada comentário proposto em linha, inclua:
 
 - o arquivo e a linha do diff;
-- por que o achado merece um comentário, com evidências e condições aplicáveis;
-- o texto exato do comentário formatado, incluindo links pertinentes e código sugerido, se houver.
+- o texto exato do comentário formatado, incluindo as referências e o código sugerido, se houver.
+
+Inclua sempre uma seção **Confronto dos comentários**, só para o usuário e nunca publicada no PR:
+
+- uma tabela com cada comentário, a referência no GitHub, na documentação oficial ou no Jira, a referência no Datadog (ou o motivo de não haver) e a decisão: mantido, reescrito ou retirado;
+- para cada comentário reescrito, o que mudou e qual referência motivou a mudança;
+- para cada comentário retirado, o que foi procurado e não encontrado.
 
 Inclua sempre uma seção **Aderência ao card**, só para o usuário e nunca publicada no PR:
 
