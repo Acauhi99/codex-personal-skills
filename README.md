@@ -1,6 +1,6 @@
-# Skills pessoais do Codex
+# Skills pessoais
 
-Skills pessoais configuradas para o Codex e reunidas para reutilização e controle de versão.
+Skills pessoais usadas no Claude Code e reunidas para reutilização e controle de versão.
 
 ## Skills disponíveis
 
@@ -11,20 +11,23 @@ Skills pessoais configuradas para o Codex e reunidas para reutilização e contr
 | [`completion-gate`](skills/completion-gate/SKILL.md) | Verifique os critérios antes de declarar uma alteração concluída. |
 | [`pr-review`](skills/pr-review/SKILL.md) | Revise PRs, mostre os comentários propostos e aguarde autorização para enviá-los. |
 | [`documentation-de-slop`](skills/documentation-de-slop/SKILL.md) | Revise documentação técnica para ganhar clareza, precisão e concisão. |
+| [`referencias`](skills/referencias/SKILL.md) | Cite a origem das informações e a base das conclusões em toda resposta. |
+| [`revisao-de-qualidade`](skills/revisao-de-qualidade/SKILL.md) | Verifique partes da entrega durante a execução e confira o resultado integrado ao concluir. |
 
 Cada skill tem seu próprio diretório e um arquivo `SKILL.md` com o nome, a descrição e as instruções.
 
-## Instalação no Codex
+## Instalação no Claude Code
 
-O Codex descobre skills pessoais em `~/.codex/skills`. Clone este repositório para um local estável e crie links dos diretórios das skills para esse diretório:
+O Claude Code descobre skills pessoais em `~/.claude/skills`. Clone este repositório para um local estável e crie links dos diretórios das skills para esse diretório:
 
 ```sh
-git clone https://github.com/Acauhi99/codex-personal-skills.git "$HOME/dev/codex-personal-skills"
-cd "$HOME/dev/codex-personal-skills"
-mkdir -p "$HOME/.codex/skills"
+git clone https://github.com/Acauhi99/personal-skills.git "$HOME/dev/personal-skills"
+cd "$HOME/dev/personal-skills"
+mkdir -p "$HOME/.claude/skills"
 
-for skill in clear-output dual-process-harness completion-gate pr-review documentation-de-slop; do
-  target="$HOME/.codex/skills/$skill"
+for dir in skills/*/; do
+  skill=$(basename "$dir")
+  target="$HOME/.claude/skills/$skill"
   if [ -e "$target" ] || [ -L "$target" ]; then
     printf 'Já existe; confira antes de substituir: %s\n' "$target"
   else
@@ -33,7 +36,7 @@ for skill in clear-output dual-process-harness completion-gate pr-review documen
 done
 ```
 
-Os links usam este clone como origem. Atualize as skills com `git -C "$HOME/dev/codex-personal-skills" pull --ff-only`.
+Os links usam este clone como origem. Atualize as skills com `git -C "$HOME/dev/personal-skills" pull --ff-only`. Quando o repositório ganhar uma skill nova, rode o laço de novo para criar o link dela.
 
 ## Licença
 
